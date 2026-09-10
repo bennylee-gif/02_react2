@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import TransactionRow from './TransactionRow'
-import { fetchTransactions } from '../api/exchange'
-import { useFetch } from '../hooks/useFetch.js'
-import { formatWon } from '../utils/format.js'
+import { formatWonMasked } from '../utils/format.js'
 
 const TYPE_OPTIONS = ["전체", "입금", "출금"]
 
@@ -16,7 +14,7 @@ const CATEGORY_OPTIONS = [
   "의료",
   "통신",
 ]
-function TransactionList({ transactions, showAmount }) {
+function TransactionList({ transactions, hideAmount }) {
   // data 변수에 transcations [{ }, { }] 전체 리턴받음 
   // const { data, loading, error, reload } = useFetch(fetchTransactions); // 함수 안에서 불러서 사용하는 함수를 CallBack
   const [typeFilter, setTypeFilter] = useState("전체")
@@ -72,14 +70,14 @@ function TransactionList({ transactions, showAmount }) {
       </div>
 
       <div className="summary">
-        총 {visibleTransactions.length}건 · 합계 {formatWon(totalAmount)}
+        총 {visibleTransactions.length}건 · 합계 {formatWonMasked(totalAmount, hideAmount)}
       </div>
 
       {visibleTransactions.map((tx) => (
         <TransactionRow
           key={tx.txId}
           {...tx}
-          hideAmount={showAmount}
+          hideAmount={hideAmount}
         />
       ))}
     </>

@@ -1,25 +1,32 @@
 // components/AccountCard.jsx
 import StatusBadge from "./StatusBadge";
-import { formatWon, maskAccountNo, formatWonMasked } from "../utils/format";
+import { maskAccountNo, formatWonMasked } from "../utils/format";
 
-function AccountCard({ accountNo, accountType, balance, showFullNo, showAmount, onDeposit }) {
+// 1. status 를 Props 목록에 추가
+function AccountCard({ accountNo, accountType, balance, status, showFullNo, hideAmount, onDeposit }) {
+  
+  // 2. 입금 버튼 클릭 시 상태 검사 핸들러 작성
+  const handleDepositClick = () => {
+    if (status !== "정상") {
+      alert(`[${status}] 상태의 계좌에는 입금할 수 없습니다.`);
+      return; // 정상 계좌가 아니면 여기서 실행 중단 (onDeposit 실행 안 됨)
+    }
+    onDeposit(); // 정상 계좌일 때만 실제 입금 함수 실행
+  };
+
   return (
     <div className="card">
-      {/* console.log('❤️', showAmount) */}
-      
       <div className="row">
         <span className="muted">{accountType}</span>
         <StatusBadge />
       </div>
       <p className="muted">{showFullNo ? accountNo : maskAccountNo(accountNo)}</p>
-      <strong className="balance">{ formatWonMasked(balance, showAmount) }</strong>
+      <strong className="balance">{ formatWonMasked(balance, hideAmount) }</strong>
 
-      {/* Account Card 안에 버튼을 누르면 1만원 입금 추가
-       (balance) => { balance + 10000; console.log(balance) 라고 부르면 balance라는 공갈문자로
-       화면 위의 이벤트를 사용할 뿐입니다. */}
-      <button className="btn" onClick={onDeposit}>1만원 입금</button>
+      {/* 3. onClick에 바로 onDeposit 대신 handleDepositClick 연결 */}
+      <button className="btn" onClick={handleDepositClick}>1만원 입금</button>
     </div>
   );
 }
 
-export default AccountCard
+export default AccountCard;
